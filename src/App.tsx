@@ -23,6 +23,7 @@ import { useRecorder } from './useRecorder'
 import type { UploadSettings } from './types'
 
 const API_DEFAULT = import.meta.env.VITE_API_URL ?? ''
+const LOCAL_ONLY = import.meta.env.MODE === 'local-only'
 
 function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60).toString().padStart(2, '0')
@@ -138,9 +139,9 @@ export default function App() {
               <Download size={17} strokeWidth={2} /> Instalar aplicativo
             </button>
           )}
-          <button className="icon-button" onClick={() => setSettingsOpen(true)} aria-label="Configurações de publicação">
+          {!LOCAL_ONLY && <button className="icon-button" onClick={() => setSettingsOpen(true)} aria-label="Configurações de publicação">
             <Settings size={20} strokeWidth={2} />
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -152,7 +153,7 @@ export default function App() {
         </div>
         <div className="trust-note">
           <span className="trust-dot" />
-          O vídeo só sai do computador quando você escolhe publicar.
+          {LOCAL_ONLY ? 'A gravação fica no seu computador.' : 'O vídeo só sai do computador quando você escolhe publicar.'}
         </div>
       </section>
 
@@ -187,17 +188,17 @@ export default function App() {
             <div className="result-actions">
               <span className="success-label"><Check size={15} strokeWidth={2.5} /> Gravação concluída</span>
               <h2>Seu vídeo está pronto.</h2>
-              <label className="field">
+              {!LOCAL_ONLY && <label className="field">
                 <span>Título para o paciente</span>
                 <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} />
-              </label>
+              </label>}
               <div className="action-stack">
                 <button className="primary-button" onClick={download}>
                   <Download size={19} strokeWidth={2.5} /> Baixar no computador
                 </button>
-                <button className="secondary-button" onClick={() => void publish()} disabled={uploading}>
+                {!LOCAL_ONLY && <button className="secondary-button" onClick={() => void publish()} disabled={uploading}>
                   <CloudUpload size={19} strokeWidth={2.5} /> {uploading ? 'Publicando…' : 'Publicar e criar link'}
-                </button>
+                </button>}
               </div>
               {(uploading || uploadMessage) && (
                 <div className="upload-status" role="status">
@@ -259,7 +260,7 @@ export default function App() {
       <section className="steps" aria-label="Como funciona">
         <article><b>1</b><div><strong>Escolha a tela</strong><span>Uma janela específica ou a tela inteira.</span></div></article>
         <article><b>2</b><div><strong>Explique naturalmente</strong><span>Seu rosto fica no canto do vídeo.</span></div></article>
-        <article><b>3</b><div><strong>Baixe ou compartilhe</strong><span>Salve o arquivo ou gere um link.</span></div></article>
+        <article><b>3</b><div><strong>{LOCAL_ONLY ? 'Baixe a gravação' : 'Baixe ou compartilhe'}</strong><span>{LOCAL_ONLY ? 'Salve o vídeo no computador.' : 'Salve o arquivo ou gere um link.'}</span></div></article>
       </section>
 
       {settingsOpen && (

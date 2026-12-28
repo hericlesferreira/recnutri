@@ -7,8 +7,8 @@ const VIDEO_BITS_PER_SECOND = 3_000_000
 
 function supportedMimeType() {
   const candidates = [
-    'video/webm;codecs=vp9,opus',
     'video/webm;codecs=vp8,opus',
+    'video/webm;codecs=vp9,opus',
     'video/webm',
   ]
   return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? ''
@@ -28,7 +28,7 @@ export function useRecorder() {
   const screenRef = useRef<MediaStream | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
-  const animationRef = useRef<number | null>(null)
+  const frameClockRef = useRef<Worker | null>(null)
   const timerRef = useRef<number | null>(null)
   const startedAtRef = useRef(0)
   const pausedAtRef = useRef(0)
@@ -41,7 +41,8 @@ export function useRecorder() {
     screenRef.current = null
     cameraRef.current = null
     setCameraReady(false)
-    if (animationRef.current) cancelAnimationFrame(animationRef.current)
+    frameClockRef.current?.terminate()
+    frameClockRef.current = null
     if (timerRef.current) window.clearInterval(timerRef.current)
     void audioContextRef.current?.close()
     audioContextRef.current = null
@@ -84,12 +85,12 @@ export function useRecorder() {
     })
 
     try {
-      const camera = cameraRef.current ?? await prepareCamera()
       const screen = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: { ideal: 30, max: 30 } },
         audio: true,
       })
       screenRef.current = screen
+      const camera = cameraRef.current ?? await prepareCamera()
       const screenVideo = document.createElement('video')
       screenVideo.srcObject = screen
       screenVideo.muted = true
@@ -145,9 +146,11 @@ export function useRecorder() {
           context.roundRect(x, y, cw, ch, radius)
           context.stroke()
         }
-        animationRef.current = requestAnimationFrame(draw)
       }
       draw()
+      const frameClock = new Worker(new URL('./frame-clock.ts', import.meta.url), { type: 'module' })
+      frameClockRef.current = frameClock
+      frameClock.onmessage = draw
 
       const audioContext = new AudioContext()
       audioContextRef.current = audioContext
@@ -161,7 +164,7 @@ export function useRecorder() {
         }
       }
 
-      const output = canvas.captureStream(30)
+      const output = canvas.captureStream(24)
       destination.stream.getAudioTracks().forEach((track) => output.addTrack(track))
       const mimeType = supportedMimeType()
       const recorder = new MediaRecorder(output, {
@@ -206,7 +209,7 @@ export function useRecorder() {
         setError('Não foi possível iniciar a gravação. Tente fechar outros gravadores e repetir.')
       }
       setStatus('idle')
-      stopTracks(screenRef.current)
+      release()
     }
   }, [prepareCamera, release])
 

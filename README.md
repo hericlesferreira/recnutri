@@ -26,7 +26,9 @@ Abra o endereço exibido no terminal. O navegador pedirá acesso à câmera, mic
 
 ## Publicar gratuitamente na Cloudflare
 
-O plano gratuito do R2 inclui 10 GB-mês de armazenamento e não cobra tráfego de saída dentro da franquia atual. Para evitar qualquer cobrança acidental, acompanhe o uso e configure limites na conta.
+A versão pública em [recnutri.nutri-hericles.workers.dev](https://recnutri.nutri-hericles.workers.dev/) usa somente arquivos estáticos e salva os vídeos no computador. Para reproduzir esse build, execute `npx vite build --mode local-only`. Os arquivos para publicação ficam em `dist/`.
+
+Para ativar links de vídeo, o R2 exige assinatura com cobrança por excedente. A franquia padrão inclui 10 GB-mês de armazenamento. Confira os preços do R2 antes de ativar essa opção.
 
 1. Instale as dependências com `npm install`.
 2. Entre na Cloudflare com `npx cf auth login`.
