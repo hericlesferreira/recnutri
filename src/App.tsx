@@ -22,7 +22,6 @@ import { deleteRecording, uploadRecording } from './upload'
 import { useRecorder } from './useRecorder'
 import type { UploadSettings } from './types'
 
-const API_DEFAULT = import.meta.env.VITE_API_URL ?? ''
 const LOCAL_ONLY = import.meta.env.MODE === 'local-only'
 
 function formatTime(seconds: number) {
@@ -38,7 +37,6 @@ function formatBytes(bytes: number) {
 
 function loadSettings(): UploadSettings {
   return {
-    apiUrl: localStorage.getItem('recnutri-api-url') ?? API_DEFAULT,
     password: sessionStorage.getItem('recnutri-upload-password') ?? '',
   }
 }
@@ -67,8 +65,7 @@ export default function App() {
   }, [])
 
   const saveSettings = () => {
-    localStorage.setItem('recnutri-api-url', settings.apiUrl)
-    sessionStorage.setItem('recnutri-upload-password', settings.password)
+    sessionStorage.setItem('recnutri-upload-password', settings.password.trim())
     setSettingsOpen(false)
   }
 
@@ -196,7 +193,7 @@ export default function App() {
                 <button className="primary-button" onClick={download}>
                   <Download size={19} strokeWidth={2.5} /> Baixar no computador
                 </button>
-                {!LOCAL_ONLY && <button className="secondary-button" onClick={() => void publish()} disabled={uploading}>
+                {!LOCAL_ONLY && <button className="secondary-button" onClick={() => void publish()} disabled={uploading || !!share}>
                   <CloudUpload size={19} strokeWidth={2.5} /> {uploading ? 'Publicando…' : 'Publicar e criar link'}
                 </button>}
               </div>
@@ -208,7 +205,7 @@ export default function App() {
               )}
               {share && (
                 <div className="share-box">
-                  <span>Link exclusivo do paciente</span>
+                  <span>Link válido por 7 dias. Quem receber pode assistir.</span>
                   <div>
                     <input readOnly value={share.shareUrl} aria-label="Link do vídeo" />
                     <button className="copy-button" onClick={() => void copyLink()} aria-label="Copiar link">
@@ -222,7 +219,7 @@ export default function App() {
                   </div>
                 </div>
               )}
-              <button className="reset-button" onClick={() => { recorder.reset(); setShare(null); setUploadMessage('') }}>
+              <button className="reset-button" disabled={uploading} onClick={() => { recorder.reset(); setShare(null); setUploadMessage('') }}>
                 <RotateCcw size={16} strokeWidth={2} /> Fazer nova gravação
               </button>
             </div>
@@ -270,14 +267,6 @@ export default function App() {
             <span className="modal-icon"><CloudUpload size={24} strokeWidth={2} /></span>
             <h2 id="settings-title">Publicação online</h2>
             <p>A senha protege sua área de envio. Ela fica salva apenas até você fechar o aplicativo.</p>
-            <label className="field">
-              <span>Endereço do servidor</span>
-              <input
-                value={settings.apiUrl}
-                onChange={(event) => setSettings({ ...settings, apiUrl: event.target.value })}
-                placeholder="Vazio quando publicado junto com o app"
-              />
-            </label>
             <label className="field">
               <span>Senha de publicação</span>
               <div className="password-field">

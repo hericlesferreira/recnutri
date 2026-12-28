@@ -8,7 +8,6 @@ export interface RecordingResult {
 }
 
 export interface UploadSettings {
-  apiUrl: string
   password: string
 }
 

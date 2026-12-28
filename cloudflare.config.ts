@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from 'cf/config'
+import { bindings, defineConfig, defineWorker, exports as workerExports } from 'cf/config'
 import * as entrypoint from './worker/index.ts' with { type: 'cf-worker' }
 
 export default defineConfig({
@@ -11,8 +11,9 @@ export default defineConfig({
       runWorkerFirst: ['/api/*', '/v/*', '/media/*'],
     },
     env: {
-      VIDEOS: bindings.r2({ name: 'recnutri-videos' }),
-      UPLOAD_PASSWORD: bindings.secret(),
+      VIDEOS: bindings.durableObject({ worker: 'recnutri', exportName: 'SharedVideo' }),
+      PUBLISH_KEY_HASH: bindings.secret(),
     },
+    exports: { SharedVideo: workerExports.durableObject({ storage: 'sqlite' }) },
   }),
 })

@@ -2,18 +2,8 @@ import type { UploadProgress, UploadSettings } from './types'
 
 interface UploadSession {
   shareId: string
-  uploadId: string
   partSize: number
   shareUrl: string
-}
-
-interface UploadedPart {
-  partNumber: number
-  etag: string
-}
-
-function endpoint(settings: UploadSettings, path: string) {
-  return `${settings.apiUrl.replace(/\/$/, '')}${path}`
 }
 
 async function checked(response: Response) {
@@ -35,26 +25,22 @@ export async function uploadRecording(
 
   onProgress({ percent: 1, message: 'Preparando publicação…' })
   const startResponse = await checked(
-    await fetch(endpoint(settings, '/api/uploads'), {
+    await fetch('/api/uploads', {
       method: 'POST',
       headers,
       body: JSON.stringify({ title, contentType: blob.type, size: blob.size }),
     }),
   )
   const session = (await startResponse.json()) as UploadSession
-  const parts: UploadedPart[] = []
   const totalParts = Math.ceil(blob.size / session.partSize)
 
   try {
     for (let index = 0; index < totalParts; index += 1) {
       const partNumber = index + 1
       const part = blob.slice(index * session.partSize, Math.min((index + 1) * session.partSize, blob.size))
-      const partResponse = await checked(
+      await checked(
         await fetch(
-          endpoint(
-            settings,
-            `/api/uploads/${session.shareId}/parts/${partNumber}?uploadId=${encodeURIComponent(session.uploadId)}`,
-          ),
+          `/api/uploads/${session.shareId}/parts/${partNumber}`,
           {
             method: 'PUT',
             headers: { 'x-upload-password': settings.password },
@@ -62,7 +48,6 @@ export async function uploadRecording(
           },
         ),
       )
-      parts.push((await partResponse.json()) as UploadedPart)
       onProgress({
         percent: Math.round((partNumber / totalParts) * 94),
         message: `Enviando parte ${partNumber} de ${totalParts}…`,
@@ -71,11 +56,10 @@ export async function uploadRecording(
 
     await checked(
       await fetch(
-        endpoint(settings, `/api/uploads/${session.shareId}/complete?uploadId=${encodeURIComponent(session.uploadId)}`),
+        `/api/uploads/${session.shareId}/complete`,
         {
           method: 'POST',
           headers,
-          body: JSON.stringify({ parts }),
         },
       ),
     )
@@ -83,16 +67,16 @@ export async function uploadRecording(
     return { shareUrl: session.shareUrl, shareId: session.shareId }
   } catch (error) {
     void fetch(
-      endpoint(settings, `/api/uploads/${session.shareId}?uploadId=${encodeURIComponent(session.uploadId)}`),
+      `/api/uploads/${session.shareId}`,
       { method: 'DELETE', headers: { 'x-upload-password': settings.password } },
-    )
+    ).catch(() => undefined)
     throw error
   }
 }
 
 export async function deleteRecording(shareId: string, settings: UploadSettings) {
   await checked(
-    await fetch(endpoint(settings, `/api/videos/${shareId}`), {
+    await fetch(`/api/uploads/${shareId}`, {
       method: 'DELETE',
       headers: { 'x-upload-password': settings.password },
     }),
