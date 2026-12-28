@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 
 export const PART_SIZE = 1024 * 1024
-export const MAX_VIDEO_SIZE = 100 * PART_SIZE
+export const MAX_VIDEO_SIZE = 300 * PART_SIZE
 const DAY = 86400_000
 
 type Video = { title: string; size: number; expires: number; published: number }

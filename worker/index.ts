@@ -72,7 +72,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     const body = await request.json<{ title?: string; size?: number }>().catch(() => null)
     if (!body || typeof body.size !== 'number' || !Number.isSafeInteger(body.size) ||
         body.size < 1 || body.size > MAX_VIDEO_SIZE) {
-      return text('A publicação aceita vídeos de até 100 MB.', 413)
+      return text(`A publicação aceita vídeos de até ${MAX_VIDEO_SIZE / PART_SIZE} MB.`, 413)
     }
     const id = randomId()
     const title = (typeof body.title === 'string' ? body.title.trim().slice(0, 100) : '') || 'Vídeo compartilhado'

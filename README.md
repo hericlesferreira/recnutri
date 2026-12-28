@@ -9,7 +9,7 @@ Gravador instalável para Windows que combina tela, webcam e microfone em um ví
 - microfone e, quando o Windows/navegador permitir, áudio da tela;
 - pausar, continuar, visualizar e baixar em WebM;
 - instalação como aplicativo pelo Microsoft Edge ou Google Chrome;
-- envio em partes de vídeos de até 100 MiB;
+- envio em partes de vídeos de até 300 MiB, com margem para gravar 10 minutos na qualidade padrão;
 - página exclusiva para o paciente, streaming com suporte a seek e exclusão remota;
 - senha de publicação, URLs imprevisíveis e bloqueio de indexação.
 
@@ -36,7 +36,7 @@ Abra o endereço publicado no Microsoft Edge. No menu do navegador, escolha **Ap
 
 ## Privacidade e limites
 
-Qualquer pessoa com o link pode assistir. Os links expiram sete dias após a publicação. Para revogar antes disso, use **Excluir da internet** na tela da gravação concluída. A gravação fica em memória até ser publicada ou baixada. Se o vídeo exceder 100 MiB, grave em blocos mais curtos.
+Qualquer pessoa com o link pode assistir. Os links expiram sete dias após a publicação. Para revogar antes disso, use **Excluir da internet** na tela da gravação concluída. A gravação fica em memória até ser publicada ou baixada. Se o vídeo exceder 300 MiB, grave em blocos mais curtos.
 
 ## Comandos
 
